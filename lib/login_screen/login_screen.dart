@@ -1,6 +1,7 @@
 
 import 'package:chat_app/componant/custom_textfeild.dart';
 import 'package:chat_app/themes/them_app.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
@@ -90,7 +91,7 @@ var formkey=GlobalKey<FormState>();
           child: ElevatedButton(
 
               onPressed: (){
-            regaster();
+                Login();
           },
               child:Text("Log in")),
         ),
@@ -106,7 +107,7 @@ var formkey=GlobalKey<FormState>();
                    ),
 
                  ],
-               ), 
+               ),
              ),
            ),
           ),
@@ -115,8 +116,21 @@ var formkey=GlobalKey<FormState>();
     );
   }
 
-  void regaster() {
+  void Login() async{
     if(formkey.currentState?.validate()==true){
+      try {
+        final credential = await FirebaseAuth.instance.signInWithEmailAndPassword(
+            email: emailcontroller.text,
+            password: passwordcontroller.text
+        );
+        print(credential.user?.uid??"");
+      } on FirebaseAuthException catch (e) {
+        if (e.code == 'invalid-credential') {
+          print('email or password are not correct');
+        }
+      }  catch(e){
+        
+      }
 
     }
   }

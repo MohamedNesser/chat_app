@@ -1,16 +1,29 @@
 
 import 'package:chat_app/componant/custom_textfeild.dart';
+import 'package:chat_app/componant/dialog_loading/dialog_loading.dart';
 import 'package:chat_app/themes/them_app.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-class RegisterScreen extends StatelessWidget {
-  TextEditingController namecontroller=TextEditingController();
-  TextEditingController emailcontroller=TextEditingController();
-  TextEditingController passwordcontroller=TextEditingController();
-  TextEditingController confpasswordcontroller=TextEditingController();
-var formkey=GlobalKey<FormState>();
+class RegisterScreen extends StatefulWidget {
   static const routeName='Register_screen';
+
+  @override
+  State<RegisterScreen> createState() => _RegisterScreenState();
+}
+
+class _RegisterScreenState extends State<RegisterScreen> {
+  TextEditingController namecontroller=TextEditingController();
+
+  TextEditingController emailcontroller=TextEditingController();
+
+  TextEditingController passwordcontroller=TextEditingController();
+
+  TextEditingController confpasswordcontroller=TextEditingController();
+
+var formkey=GlobalKey<FormState>();
+
   @override
   Widget build(BuildContext context) {
     return SafeArea(
@@ -114,9 +127,50 @@ var formkey=GlobalKey<FormState>();
     );
   }
 
-  void regaster() {
+  void regaster()async {
     if(formkey.currentState?.validate()==true){
+      //show loading
+      DialogLading.showloading(
+          context: context,
+          message: "Loading...");
+      try {
+        final credential = await FirebaseAuth.instance.createUserWithEmailAndPassword(
+          email: emailcontroller.text,
+          password: passwordcontroller.text,
+        );
+        //show loading
+        DialogLading.hideloading(
+            context: context,
+            );
+        //show message
+        DialogLading.ShowMessageloading(
+            context: context,
+            message: "Success reguster");
+        print(credential.user?.uid??"");
+      } on FirebaseAuthException catch (e) {
+        if (e.code == 'weak-password') {
+          DialogLading.hideloading(
+              context: context,
+              );
+          //show message
+          DialogLading.ShowMessageloading(
+              context: context,
+              message: "The password provided is too weak.");
+          print('The password provided is too weak.');
+        } else if (e.code == 'email-already-in-use') {
+          DialogLading.hideloading(
+              context: context,
+              );
+          //show message
+          DialogLading.ShowMessageloading(
+              context: context,
+              message: "The account already exists for that email.");
+          print('The account already exists for that email.');
+        }
+      } catch (e) {
 
+        print(e);
+      }
     }
   }
 }
